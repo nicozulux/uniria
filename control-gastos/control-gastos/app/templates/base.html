@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Control de gastos{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header>
+    <h1>Control de gastos</h1>
+    <nav>
+      <a href="{{ url_for('expenses.index') }}">Gastos</a>
+      <a href="{{ url_for('categories.list_categories') }}">Categorías</a>
+    </nav>
+  </header>
+  <main>
+    {% for kind, message in get_flashed_messages(with_categories=true) %}
+      <p class="flash {{ kind }}" role="alert">{{ message }}</p>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

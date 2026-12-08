@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="card total">
+  <span>Total acumulado</span>
+  <strong>{{ grand_total | money }}</strong>
+</section>
+
+<section class="card">
+  <h2>Registrar gasto</h2>
+  {% if categories %}
+  <form method="post" action="{{ url_for('expenses.create_expense') }}" class="grid">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Monto
+      <input name="amount" inputmode="decimal" required autofocus
+             placeholder="25.000" value="{{ form.get('amount', '') }}">
+    </label>
+    <label>Categoría
+      <select name="category_id" required>
+        <option value="">Elige…</option>
+        {% for c in categories %}
+          <option value="{{ c.id }}" {% if form.get('category_id') == c.id|string %}selected{% endif %}>{{ c.name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Fecha
+      <input type="date" name="spent_on" value="{{ form.get('spent_on', today) }}">
+    </label>
+    <label>Nota
+      <input name="note" maxlength="200" placeholder="Opcional" value="{{ form.get('note', '') }}">
+    </label>
+    <button type="submit">Guardar</button>
+  </form>
+  {% else %}
+  <p>Primero <a href="{{ url_for('categories.list_categories') }}">crea una categoría</a>.</p>
+  {% endif %}
+</section>
+
+{% if totals %}
+<section class="card">
+  <h2>Acumulado por categoría</h2>
+  <table>
+    <tbody>
+      {% for row in totals %}
+      <tr>
+        <td><a href="{{ url_for('expenses.index', category_id=row.id) }}">{{ row.name }}</a></td>
+        <td class="num">{{ row.total | money }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+
+<section class="card">
+  <h2>Gastos</h2>
+  <form method="get" action="{{ url_for('expenses.index') }}" class="filter">
+    <label for="filter">Filtrar:</label>
+    <select id="filter" name="category_id">
+      <option value="">Todas las categorías</option>
+      {% for c in categories %}
+        <option value="{{ c.id }}" {% if c.id == selected_id %}selected{% endif %}>{{ c.name }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit">Aplicar</button>
+  </form>
+
+  {% if expenses %}
+  <p>Total mostrado: <strong>{{ filtered_total | money }}</strong></p>
+  <div class="scroll">
+    <table>
+      <thead>
+        <tr><th>Fecha</th><th>Categoría</th><th>Nota</th><th class="num">Monto</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for e in expenses %}
+        <tr>
+          <td class="nowrap">{{ e.spent_on }}</td>
+          <td>{{ e.category }}</td>
+          <td>{{ e.note }}</td>
+          <td class="num">{{ e.amount_cents | money }}</td>
+          <td>
+            <form method="post" action="{{ url_for('expenses.delete_expense', expense_id=e.id) }}"
+                  onsubmit="return confirm('¿Borrar este gasto?')">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="filter_id" value="{{ selected_id or '' }}">
+              <button type="submit" class="danger">Borrar</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p>No hay gastos para mostrar.</p>
+  {% endif %}
+</section>
+{% endblock %}
