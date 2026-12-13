@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Categorías · Control de gastos{% endblock %}
+
+{% block content %}
+<section class="card">
+  <h2>Nueva categoría</h2>
+  <form method="post" action="{{ url_for('categories.create_category') }}" class="filter">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input name="name" maxlength="50" required autofocus placeholder="Ej.: Comida" aria-label="Nombre">
+    <button type="submit">Crear</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Categorías</h2>
+  {% if categories %}
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Nombre</th><th class="num">Gastos</th><th>Acciones</th></tr></thead>
+    <tbody>
+      {% for c in categories %}
+      <tr>
+        <td>
+          <form method="post" action="{{ url_for('categories.rename_category', category_id=c.id) }}" class="filter">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input name="name" value="{{ c.name }}" maxlength="50" required aria-label="Nombre de {{ c.name }}">
+            <button type="submit">Renombrar</button>
+          </form>
+          <a href="{{ url_for('expenses.index', category_id=c.id) }}">Ver gastos</a>
+        </td>
+        <td class="num">{{ c.expense_count }}</td>
+        <td>
+          <form method="post" action="{{ url_for('categories.delete_category', category_id=c.id) }}"
+                onsubmit="return confirm('¿Borrar la categoría?')">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="danger" {% if c.expense_count %}disabled title="Tiene gastos registrados"{% endif %}>Borrar</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <p>Todavía no hay categorías.</p>
+  {% endif %}
+</section>
+{% endblock %}
