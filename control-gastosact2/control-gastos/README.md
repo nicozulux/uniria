@@ -50,30 +50,33 @@ Para detenerla: `Ctrl + C`.
 
 ### Ejecutar las pruebas
 
-1. Activa el entorno virtual (tabla de arriba).
-2. Instala las dependencias de desarrollo (incluyen `pytest` y `pytest-cov`):
-   ```
-   pip install -r requirements-dev.txt
-   ```
-3. Ejecuta toda la suite:
+**Opción rápida: un solo comando.** El script crea el entorno virtual, instala las dependencias de `requirements.txt` (Flask, pytest y pytest-cov) y ejecuta toda la suite con detalle y cobertura.
 
-   | Sistema | Comando |
-   |---|---|
-   | Windows CMD / PowerShell | `py -m pytest` |
-   | Linux / macOS | `python3 -m pytest` |
+| Sistema | Comando (desde la carpeta del proyecto) |
+|---|---|
+| Windows CMD | `setup_tests.bat` |
+| Windows PowerShell | `.\setup_tests.bat` |
+| Linux / macOS | `./setup_tests.sh` |
 
-   Dentro del entorno virtual activado también sirve `pytest` a secas.
+Cualquier argumento se pasa a pytest, por ejemplo `setup_tests.bat -m unit`.
 
-**Variantes útiles** (iguales en todos los sistemas, tras `python -m pytest`):
+**Opción manual** (con el entorno virtual activado, ver arriba):
+
+```
+pip install -r requirements.txt
+py -m pytest -v --cov=app --cov-report=term-missing
+```
+
+En Linux/macOS: `python3 -m pytest -v --cov=app --cov-report=term-missing`. Dentro del entorno virtual activado también sirve `pytest` a secas.
+
+**Variantes útiles** (tras `python -m pytest`):
 
 | Objetivo | Comando |
 |---|---|
-| Más detalle, una línea por prueba | `-v` |
 | Solo una capa | `-m unit`, `-m integration` o `-m web` |
 | Un archivo | `tests/unit/test_amount_parsing.py` |
 | Pruebas cuyo nombre contenga un texto | `-k "month"` |
 | Parar en el primer fallo | `-x` |
-| Cobertura con líneas sin cubrir | `--cov=app --cov-report=term-missing` |
 | Informe de cobertura en HTML | `--cov=app --cov-report=html` (abre `htmlcov/index.html`) |
 
 Resultado esperado: `213 passed` y cobertura del 100 % de `app/`.
@@ -96,7 +99,7 @@ tests/
 └── web/
     └── test_user_flows.py      # recorridos completos y mensajes al usuario
 pytest.ini                      # configuración, marcadores, warnings = error
-requirements-dev.txt            # pytest + pytest-cov (incluye requirements.txt)
+setup_tests.bat / .sh           # script de instalación y ejecución
 ```
 
 ### Cómo añadir una prueba
@@ -116,8 +119,9 @@ def test_ejemplo(web, seed):
 ```
 control-gastos/
 ├── run.py                  # punto de entrada
-├── requirements.txt        # solo Flask (para ejecutar)
-├── requirements-dev.txt    # + pytest (para probar)
+├── requirements.txt        # Flask, pytest y pytest-cov
+├── setup_tests.bat         # prepara el entorno y ejecuta las pruebas (Windows)
+├── setup_tests.sh          # ídem (Linux / macOS)
 ├── pytest.ini
 ├── app/
 │   ├── __init__.py         # create_app(), configuración, CSRF, favicon
@@ -148,7 +152,7 @@ control-gastos/
 Punto para miles y coma para decimales: `25.000`, `1.250.000,50`. También se acepta `25000` o `12.50`. Lo ambiguo (`1,000`) se rechaza. En la base se guardan como centavos enteros.
 
 ## Problemas comunes
-- **`ModuleNotFoundError: No module named 'pytest'`:** falta `pip install -r requirements-dev.txt` o el entorno virtual no está activado.
+- **`ModuleNotFoundError: No module named 'pytest'`:** falta `pip install -r requirements.txt` o el entorno virtual no está activado. El script `setup_tests` lo evita.
 - **`ModuleNotFoundError: No module named 'app'`:** ejecuta pytest desde la carpeta raíz del proyecto (donde está `pytest.ini`).
 - **Puerto 5000 ocupado** (frecuente en macOS por AirPlay): `flask --app app run --port 5001`
 - **PowerShell no deja activar el entorno:** `Set-ExecutionPolicy -Scope Process RemoteSigned`
